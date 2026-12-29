@@ -29,13 +29,17 @@ nav .brand{display:flex;align-items:center;gap:10px;margin-right:auto;color:var(
 nav .mk{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
 nav .mk svg{width:16px;height:16px;overflow:visible}
 nav b{font-weight:600;font-size:18px;white-space:nowrap}
-nav .links{display:flex;gap:18px;overflow-x:auto}
-nav .links a{position:relative;color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap;padding:14px 0;transition:color .2s}
+nav .links{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}nav .links::-webkit-scrollbar{display:none}
+nav .links a{flex:none;position:relative;color:var(--soft);text-decoration:none;font-size:15px;white-space:nowrap;padding:14px 0;transition:color .2s}
 nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;border-radius:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
 nav .links a:hover{color:var(--acc)}
 nav .links a.on{color:var(--ink)}
 nav .links a.on::after{transform:scaleX(1)}
-@media(max-width:640px){nav b{display:none}nav .wrap{gap:14px}nav .links{gap:16px}}
+.mnu{display:none;place-items:center;width:44px;height:44px;margin-right:-10px;border:0;border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+.mnu:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.mnu svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.mnu .x,nav.open .mnu .h{display:none}nav.open .mnu .x{display:inline}
+@media(max-width:640px){nav b{display:none}nav .wrap{gap:14px}.mnu{display:grid}nav .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;overflow:visible;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 12px 24px var(--shadow);padding:4px max(5vw,16px) 10px}nav.open .links{display:flex}nav .links a{padding:12px 0;font-size:16px}nav .links a+a{border-top:1px solid var(--line)}nav .links a::after{display:none}nav .links a.on{color:var(--acc);font-weight:600}}
 
 /* hero */
 .hero{background:var(--bg);border-bottom:1px solid var(--line);padding-block:clamp(40px,6.5vw,92px)}
@@ -240,7 +244,7 @@ footer .wrap{border-top:1px solid var(--line);padding-top:16px}
 <nav aria-label="Sections">
   <div class="wrap">
     <a class="brand" href="#about" aria-label="Kona Srinivas, back to top"><span class="mk"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 15.5 5.5 24l8.5 8.5M34 15.5l8.5 8.5-8.5 8.5M27.5 12.5l-7 23"/></g><path fill="#fff" d="M40 2.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></svg></span><b>Kona Srinivas</b></a>
-    <div class="links">
+    <div class="links" id="navlinks">
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
       <a href="#experience">Experience</a>
@@ -248,6 +252,7 @@ footer .wrap{border-top:1px solid var(--line);padding-top:16px}
       <a href="#research">Research</a>
       <a href="#contact">Contact</a>
     </div>
+    <button class="mnu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navlinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="h" d="M4 7h16M4 12h16M4 17h16"/><path class="x" d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 </nav>
 
@@ -423,6 +428,12 @@ footer .wrap{border-top:1px solid var(--line);padding-top:16px}
     requestAnimationFrame(step);
   };
   const navs=[...document.querySelectorAll('nav .links a')];
+  const navEl=document.querySelector('nav'),mb=navEl.querySelector('.mnu');
+  const setMenu=o=>{navEl.classList.toggle('open',o);mb.setAttribute('aria-expanded',o);};
+  mb.addEventListener('click',()=>setMenu(!navEl.classList.contains('open')));
+  navs.forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false);});
+  document.addEventListener('click',e=>{if(!navEl.contains(e.target))setMenu(false);});
   if('IntersectionObserver' in window){
     const mark=id=>navs.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));
     const so=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)mark(e.target.id);},{rootMargin:'-45% 0px -50% 0px'});
